@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gist – Article Summarizer</title>
+<link rel="stylesheet" href="popup.css">
+<style>
+body{min-width:380px;min-height:560px}
+#entered{position:fixed;opacity:0;width:1px;height:1px}
+.welcome{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:#fff;background:radial-gradient(circle at 0 0,#4338ca,transparent 60%),radial-gradient(circle at 100% 20%,#86198f,transparent 55%),radial-gradient(circle at 50% 110%,#0e6277,transparent 60%),#05060d;transition:opacity .4s,visibility .4s}
+.welcome .big{width:84px;height:84px;display:grid;place-items:center;border-radius:24px;font:700 46px Georgia,serif;background:linear-gradient(135deg,#6366f1,#c026d3);box-shadow:0 0 45px rgba(168,85,247,.65);animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+.welcome h1{margin:6px 0 0;font:700 40px Georgia,serif}
+.welcome p{margin:0;font:19px/1.4 Georgia,serif;color:#d4d1ff}
+.welcome small{font-size:13px;color:#b6b9dc}
+.welcome label{margin-top:16px;padding:13px 38px;border-radius:99px;font:600 16px system-ui,sans-serif;cursor:pointer;background:linear-gradient(100deg,#4f46e5,#9333ea);box-shadow:0 8px 28px rgba(124,58,237,.55)}
+#entered:focus-visible+.welcome label{outline:3px solid #fff}
+#entered:checked+.welcome{opacity:0;visibility:hidden}
+@keyframes pop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.welcome{transition:none}.welcome .big{animation:none}}
+</style>
+</head>
+<body>
+<input type="checkbox" id="entered" aria-label="Get started">
+<div class="welcome">
+  <div class="big" aria-hidden="true">G</div>
+  <h1>Gist</h1>
+  <p>Read less. Know the whole story.</p>
+  <small>✨ Instant summaries &nbsp;•&nbsp; 🔒 Private &nbsp;•&nbsp; 🆓 Free</small>
+  <label for="entered">Get started →</label>
+</div>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="wrap">
+  <nav>
+    <b><span class="logo">G</span>Gist</b>
+    <button id="grab" type="button" title="Extract article from current tab">From page</button>
+    <button id="theme" type="button">Light</button>
+  </nav>
+
+  <main class="tabs-panel" id="tool">
+    <div class="card">
+      <div class="card-head">
+        <h2>Your article</h2>
+        <span class="pill">Private • Local</span>
+      </div>
+      <textarea id="in" placeholder="Paste an article here, or click From page…"></textarea>
+      <div class="meta-line">
+        <small id="count">0 words, 0 sentences</small>
+        <small id="draft-status">Draft saved</small>
+      </div>
+      <div class="row" id="len">
+        <span class="lbl">Length</span>
+        <button data-n="2" type="button">Short</button>
+        <button data-n="4" class="on" type="button">Medium</button>
+        <button data-n="7" type="button">Long</button>
+      </div>
+      <div class="row">
+        <button class="main" id="save" type="button">Summarize &amp; Save</button>
+        <button id="clear" type="button">Clear</button>
+        <label class="file">Open .txt<input type="file" id="file" accept=".txt"></label>
+      </div>
+      <div class="row examples">
+        <span class="lbl">Examples</span>
+        <button data-ex="space" type="button">Space</button>
+        <button data-ex="sleep" type="button">Sleep</button>
+        <button data-ex="cities" type="button">Cities</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Summary</h2>
+        <div class="seg">
+          <button id="vSum" class="on" type="button">Summary</button>
+          <button id="vHi" type="button">Highlight</button>
+        </div>
+      </div>
+      <div class="stats">
+        <div><strong id="conf" style="--p:0%">0%</strong><small>Confidence</small></div>
+        <div><strong id="cut">0%</strong><small>Shorter</small></div>
+        <div><strong id="time">0 min</strong><small>Saved</small></div>
+      </div>
+      <div id="out" aria-live="polite"></div>
+      <div class="row terms" id="terms"></div>
+      <div class="row actions">
+        <button id="copy" type="button">Copy</button>
+        <button id="bul" type="button">Bullets</button>
+        <button id="down" type="button">.txt</button>
+        <button id="speak" type="button">Read aloud</button>
+      </div>
+    </div>
+  </main>
+
+  <section id="hist" class="off">
+    <div class="card">
+      <div class="card-head">
+        <h2>History</h2>
+        <button id="wipe" type="button">Clear all</button>
+      </div>
+      <div id="list"></div>
+    </div>
+  </section>
+
+  <section id="how" class="off">
+    <div class="card">
+      <h2>How it works</h2>
+      <ol>
+        <li><b>Split</b> — Sentences are segmented cleanly (including Unicode &amp; Urdu punctuation).</li>
+        <li><b>Score</b> — Repeated non-stop words are weighted by frequency, with length normalization, and a lead bonus.</li>
+        <li><b>Select</b> — Top sentences stay in original order; confidence reflects coverage of the top 15 key terms.</li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button data-go="tool" class="on" type="button">Summarize</button>
+    <button data-go="hist" type="button">History</button>
+    <button data-go="how" type="button">How it works</button>
+  </div>
+  <div id="msg" role="status"></div>
+</div>
+<script src="popup.js"></script>
+</body>
+</html>

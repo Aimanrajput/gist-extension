@@ -1,0 +1,4 @@
+{"manifest_version":3,"name":"Gist – Article Summarizer","version":"2.0","description":"Summarize the page or selected text. Runs on your device.",
+"permissions":["activeTab","scripting"],
+"action":{"default_popup":"popup.html","default_icon":"icon.png"},
+"icons":{"128":"icon.png"}}
